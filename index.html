@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CapsuleUs — Memories, delivered.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #ffffff;
+      color: #222222;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Tokens ── */
+    :root {
+      --red: #ff385c;
+      --red-deep: #e00b41;
+      --purple: #460479;
+      --near-black: #222222;
+      --text-secondary: #6a6a6a;
+      --text-tertiary: #929292;
+      --border: #c1c1c1;
+      --surface: #f2f2f2;
+      --shadow-card: rgba(0,0,0,0.02) 0 0 0 1px, rgba(0,0,0,0.04) 0 2px 6px, rgba(0,0,0,0.1) 0 4px 8px;
+    }
+
+    /* ── Layout ── */
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── Nav ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+    }
+    .nav-inner {
+      max-width: 1080px; margin: 0 auto; padding: 0 24px;
+      height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-logo svg { flex-shrink: 0; }
+    .nav-logo-text {
+      font-size: 20px; font-weight: 700; letter-spacing: -0.5px; color: #222;
+    }
+    .nav-logo-text span { color: var(--red); }
+    .nav-links { display: flex; align-items: center; gap: 32px; }
+    .nav-links a {
+      font-size: 14px; font-weight: 500; color: var(--text-secondary);
+      text-decoration: none; transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--near-black); }
+    .btn-nav {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--near-black); color: #fff;
+      font-size: 14px; font-weight: 600;
+      padding: 10px 20px; border-radius: 50px;
+      text-decoration: none; transition: background 0.15s;
+    }
+    .btn-nav:hover { background: #111; }
+
+    /* ── Hero ── */
+    .hero {
+      padding: 96px 24px 80px;
+      text-align: center;
+      max-width: 760px; margin: 0 auto;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(255,56,92,0.08); border: 1px solid rgba(255,56,92,0.2);
+      border-radius: 50px; padding: 6px 14px;
+      font-size: 13px; font-weight: 600; color: var(--red);
+      margin-bottom: 28px;
+    }
+    .hero h1 {
+      font-size: clamp(40px, 6vw, 68px);
+      font-weight: 800;
+      letter-spacing: -2.5px;
+      line-height: 1.05;
+      color: var(--near-black);
+      margin-bottom: 22px;
+    }
+    .hero h1 em { font-style: normal; color: var(--red); }
+    .hero p {
+      font-size: 19px; line-height: 1.65;
+      color: var(--text-secondary);
+      max-width: 520px; margin: 0 auto 40px;
+    }
+    .hero-ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--near-black); color: #fff;
+      font-size: 16px; font-weight: 700;
+      padding: 16px 32px; border-radius: 50px;
+      text-decoration: none; transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: rgba(0,0,0,0.16) 0 4px 16px;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: rgba(0,0,0,0.22) 0 8px 24px; }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #fff; color: var(--near-black);
+      font-size: 16px; font-weight: 600;
+      padding: 16px 32px; border-radius: 50px;
+      text-decoration: none; border: 1.5px solid var(--border);
+      transition: border-color 0.15s;
+    }
+    .btn-secondary:hover { border-color: #888; }
+
+    /* ── Hero phone mockup ── */
+    .hero-visual {
+      margin: 72px auto 0;
+      max-width: 860px; padding: 0 24px;
+    }
+    .phone-wrap {
+      position: relative;
+      display: flex; justify-content: center;
+      gap: 24px; align-items: flex-start;
+    }
+    .phone {
+      width: 240px;
+      background: #fff;
+      border-radius: 40px;
+      box-shadow: var(--shadow-card), rgba(0,0,0,0.08) 0 20px 60px;
+      overflow: hidden;
+      border: 8px solid #f2f2f2;
+      flex-shrink: 0;
+    }
+    .phone.secondary { margin-top: 48px; opacity: 0.9; }
+    .phone-screen {
+      width: 100%; aspect-ratio: 9/19.5;
+      background: #fff;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    /* Capsule detail mock */
+    .ps-header {
+      background: var(--red);
+      padding: 16px 14px 14px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .ps-header-top { display: flex; justify-content: space-between; }
+    .ps-hbtn {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: rgba(255,255,255,0.22);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ps-icon-wrap {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      margin-top: 4px;
+    }
+    .ps-title { font-size: 15px; font-weight: 700; color: #fff; margin-top: 4px; }
+    .ps-desc { font-size: 10px; color: rgba(255,255,255,0.75); }
+    .ps-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .ps-stats {
+      background: #fff; border-radius: 12px; border: 1px solid #eee;
+      display: flex;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .ps-stat { flex: 1; padding: 8px 4px; text-align: center; }
+    .ps-stat-val { font-size: 13px; font-weight: 700; color: var(--red); }
+    .ps-stat-lbl { font-size: 9px; color: #929292; margin-top: 1px; }
+    .ps-stat + .ps-stat { border-left: 1px solid #eee; }
+    .ps-section-hdr { display: flex; justify-content: space-between; align-items: center; }
+    .ps-section-lbl { font-size: 11px; font-weight: 700; color: #222; }
+    .ps-section-action { font-size: 10px; font-weight: 600; color: var(--red); }
+    .ps-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+    .ps-chip {
+      display: flex; align-items: center; gap: 4px;
+      background: #fff; border: 1px solid #eee; border-radius: 50px;
+      padding: 3px 7px 3px 3px;
+    }
+    .ps-avatar { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .ps-chip-name { font-size: 9px; font-weight: 600; color: #222; }
+    .ps-delivery {
+      background: #fff; border: 1px solid #eee; border-radius: 10px;
+      padding: 8px; display: flex; align-items: center; gap: 7px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .ps-delivery-icon {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: rgba(255,56,92,0.1);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .ps-delivery-title { font-size: 10px; font-weight: 700; color: #222; }
+    .ps-delivery-sub { font-size: 9px; color: #929292; }
+    .ps-delivery-change { font-size: 9px; font-weight: 600; color: var(--red); margin-left: auto; }
+    .ps-memory {
+      background: #fff; border: 1px solid #eee; border-radius: 10px;
+      padding: 8px; display: flex; align-items: center; gap: 7px;
+    }
+    .ps-memory-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: #f2f2f2;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 14px;
+    }
+    .ps-memory-title { font-size: 10px; font-weight: 600; color: #222; }
+    .ps-memory-sub { font-size: 9px; color: #929292; }
+    .ps-memory-arr { margin-left: auto; color: #c1c1c1; font-size: 12px; }
+    .ps-bottom {
+      margin-top: auto; padding: 8px 12px 12px;
+      display: flex; gap: 6px;
+      border-top: 1px solid #f2f2f2;
+    }
+    .ps-add-btn {
+      flex: 1; background: var(--red); color: #fff;
+      border-radius: 10px; padding: 9px;
+      font-size: 11px; font-weight: 700; text-align: center;
+    }
+    .ps-share-btn {
+      width: 36px; height: 36px; border-radius: 10px;
+      border: 1px solid #eee; background: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; color: #444;
+    }
+    /* Vault mock */
+    .pv-header { padding: 14px 14px 10px; display: flex; justify-content: space-between; align-items: center; }
+    .pv-title { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; }
+    .pv-actions { display: flex; gap: 6px; }
+    .pv-icon-btn {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #f2f2f2; display: flex; align-items: center; justify-content: center;
+      font-size: 13px;
+    }
+    .pv-capsule {
+      margin: 0 12px 10px;
+      border-radius: 16px; overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .pv-cap-header {
+      padding: 14px 14px 12px;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .pv-cap-title { font-size: 13px; font-weight: 700; color: #fff; }
+    .pv-cap-sub { font-size: 9px; color: rgba(255,255,255,0.75); }
+    .pv-cap-footer {
+      background: rgba(0,0,0,0.15); padding: 7px 14px;
+      display: flex; gap: 12px;
+    }
+    .pv-cap-stat { font-size: 9px; color: rgba(255,255,255,0.85); }
+    .pv-fab {
+      position: absolute; bottom: 48px; right: 14px;
+      width: 42px; height: 42px; border-radius: 50%;
+      background: var(--red); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; font-weight: 300;
+      box-shadow: 0 4px 12px rgba(255,56,92,0.45);
+    }
+
+    /* ── Section spacing ── */
+    section { padding: 96px 0; }
+    .section-label {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--red);
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 800; letter-spacing: -1.2px; line-height: 1.1;
+      color: var(--near-black); margin-bottom: 16px;
+    }
+    .section-sub {
+      font-size: 17px; color: var(--text-secondary); line-height: 1.65;
+      max-width: 520px;
+    }
+
+    /* ── Features 3-col ── */
+    .features-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+      margin-top: 56px;
+    }
+    .feature-card {
+      background: #fff; border-radius: 20px;
+      padding: 32px 28px;
+      box-shadow: var(--shadow-card);
+    }
+    .feature-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px; font-size: 24px;
+    }
+    .feature-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+    .feature-card p { font-size: 14px; color: var(--text-secondary); line-height: 1.65; }
+
+    /* ── Delivery modes ── */
+    .modes-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+      margin-top: 56px;
+    }
+    .mode-card {
+      background: #fff; border-radius: 20px; padding: 28px;
+      box-shadow: var(--shadow-card);
+      display: flex; gap: 18px; align-items: flex-start;
+    }
+    .mode-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .mode-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .mode-card p { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+
+    /* ── Guardian section ── */
+    .guardian-section {
+      background: #0d0018;
+      padding: 96px 0;
+    }
+    .guardian-inner {
+      max-width: 1080px; margin: 0 auto; padding: 0 24px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+    }
+    .guardian-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(70,4,121,0.5); border: 1px solid rgba(150,80,255,0.3);
+      border-radius: 50px; padding: 6px 14px;
+      font-size: 12px; font-weight: 600; color: #c084fc;
+      margin-bottom: 24px;
+    }
+    .guardian-section .section-title { color: #fff; }
+    .guardian-section .section-sub { color: rgba(255,255,255,0.6); }
+    .guardian-steps { margin-top: 36px; display: flex; flex-direction: column; gap: 0; }
+    .guardian-step { display: flex; gap: 16px; }
+    .guardian-step-left { display: flex; flex-direction: column; align-items: center; }
+    .guardian-step-dot {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--purple); border: 2px solid rgba(150,80,255,0.4);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px; font-weight: 700; color: #c084fc;
+    }
+    .guardian-step-line {
+      width: 2px; flex: 1; min-height: 24px;
+      background: rgba(150,80,255,0.2); margin: 4px 0;
+    }
+    .guardian-step-content { padding-bottom: 28px; padding-top: 6px; }
+    .guardian-step-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .guardian-step-body { font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.6; }
+    /* Guardian card visual */
+    .guardian-card-visual {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 24px; padding: 28px;
+    }
+    .gc-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; color: rgba(255,255,255,0.35);
+      margin-bottom: 20px;
+    }
+    .gc-person {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 14px; margin-bottom: 10px;
+    }
+    .gc-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .gc-name { font-size: 14px; font-weight: 600; color: #fff; }
+    .gc-status { font-size: 12px; margin-top: 2px; }
+    .gc-shield { margin-left: auto; font-size: 20px; }
+    .gc-trigger {
+      background: rgba(255,56,92,0.1); border: 1px solid rgba(255,56,92,0.25);
+      border-radius: 14px; padding: 14px;
+      margin-top: 16px;
+    }
+    .gc-trigger-title { font-size: 13px; font-weight: 700; color: #ff385c; margin-bottom: 4px; }
+    .gc-trigger-body { font-size: 12px; color: rgba(255,255,255,0.5); line-height: 1.55; }
+
+    /* ── Pricing ── */
+    .pricing-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+      margin-top: 56px; align-items: start;
+    }
+    .pricing-card {
+      background: #fff; border-radius: 20px; padding: 28px 24px;
+      box-shadow: var(--shadow-card);
+      display: flex; flex-direction: column; gap: 0;
+      position: relative; overflow: hidden;
+    }
+    .pricing-card.featured {
+      background: var(--near-black); color: #fff;
+      box-shadow: rgba(0,0,0,0.04) 0 0 0 1px, rgba(0,0,0,0.15) 0 8px 24px;
+    }
+    .pricing-badge {
+      display: inline-flex; align-items: center;
+      background: var(--red); color: #fff;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 50px;
+      margin-bottom: 16px; align-self: flex-start;
+    }
+    .pricing-name { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .pricing-card.featured .pricing-name { color: #fff; }
+    .pricing-price {
+      font-size: 36px; font-weight: 800; letter-spacing: -1px;
+      margin-bottom: 4px;
+    }
+    .pricing-period { font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; }
+    .pricing-card.featured .pricing-period { color: rgba(255,255,255,0.5); }
+    .pricing-divider {
+      height: 1px; background: var(--surface); margin-bottom: 20px;
+    }
+    .pricing-card.featured .pricing-divider { background: rgba(255,255,255,0.1); }
+    .pricing-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+    .pricing-features li {
+      display: flex; align-items: flex-start; gap: 8px;
+      font-size: 13px; color: var(--text-secondary); line-height: 1.5;
+    }
+    .pricing-card.featured .pricing-features li { color: rgba(255,255,255,0.7); }
+    .pricing-features li::before {
+      content: '✓'; font-size: 11px; font-weight: 700;
+      color: var(--red); flex-shrink: 0; margin-top: 1px;
+    }
+    .pricing-card.featured .pricing-features li::before { color: #ff6b85; }
+    .pricing-cta {
+      display: block; text-align: center;
+      font-size: 14px; font-weight: 700;
+      padding: 12px; border-radius: 50px;
+      text-decoration: none; transition: all 0.15s;
+      margin-top: auto;
+    }
+    .pricing-cta.dark {
+      background: var(--near-black); color: #fff;
+    }
+    .pricing-cta.dark:hover { background: #111; }
+    .pricing-cta.outline {
+      border: 1.5px solid var(--border); color: var(--near-black);
+    }
+    .pricing-cta.outline:hover { border-color: #888; }
+    .pricing-cta.red {
+      background: var(--red); color: #fff;
+    }
+    .pricing-cta.red:hover { background: var(--red-deep); }
+
+    /* ── CTA band ── */
+    .cta-band {
+      background: var(--red); padding: 80px 24px;
+      text-align: center;
+    }
+    .cta-band h2 {
+      font-size: clamp(28px, 4vw, 48px); font-weight: 800;
+      letter-spacing: -1.5px; color: #fff; margin-bottom: 14px;
+    }
+    .cta-band p {
+      font-size: 17px; color: rgba(255,255,255,0.8);
+      margin-bottom: 36px; max-width: 440px; margin-left: auto; margin-right: auto;
+    }
+    .btn-white {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: #fff; color: var(--near-black);
+      font-size: 16px; font-weight: 700;
+      padding: 16px 32px; border-radius: 50px;
+      text-decoration: none;
+      box-shadow: rgba(0,0,0,0.16) 0 4px 16px;
+      transition: transform 0.15s;
+    }
+    .btn-white:hover { transform: translateY(-1px); }
+
+    /* ── Footer ── */
+    footer {
+      padding: 48px 0 32px;
+      border-top: 1px solid #f2f2f2;
+    }
+    .footer-inner {
+      max-width: 1080px; margin: 0 auto; padding: 0 24px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 24px;
+    }
+    .footer-logo { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+    .footer-logo-text { font-size: 16px; font-weight: 700; color: #222; }
+    .footer-logo-text span { color: var(--red); }
+    .footer-links { display: flex; gap: 24px; flex-wrap: wrap; }
+    .footer-links a {
+      font-size: 13px; color: var(--text-secondary); text-decoration: none;
+    }
+    .footer-links a:hover { color: var(--near-black); }
+    .footer-copy {
+      font-size: 12px; color: var(--text-tertiary);
+      width: 100%; text-align: center; margin-top: 16px;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .features-grid { grid-template-columns: 1fr; }
+      .modes-grid { grid-template-columns: 1fr; }
+      .pricing-grid { grid-template-columns: 1fr 1fr; }
+      .guardian-inner { grid-template-columns: 1fr; gap: 48px; }
+      .phone.secondary { display: none; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 480px) {
+      .pricing-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     NAV
+════════════════════════════════════════ -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <!-- Mark A: Capsule-U -->
+      <svg width="32" height="32" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M28 14 a14 14 0 0 1 14 14 v22 a8 8 0 0 0 16 0 v-22 a14 14 0 0 1 28 0 v44 a14 14 0 0 1 -14 14 h-14 a14 14 0 0 1 -14 -14 v-22 a8 8 0 0 0 -16 0 v22 a14 14 0 0 1 -28 0 v-44 a14 14 0 0 1 14 -14 z" fill="#ff385c"/>
+      </svg>
+      <span class="nav-logo-text">Capsule<span>Us</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="#how-it-works">How it works</a>
+      <a href="#guardians">Guardians</a>
+      <a href="#pricing">Pricing</a>
+    </div>
+    <a href="#" class="btn-nav">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18.5L5.5 12M12 18.5L18.5 12M12 18.5V5.5"/></svg>
+      Download for iOS
+    </a>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════
+     HERO
+════════════════════════════════════════ -->
+<div class="hero">
+  <div class="hero-badge">
+    <svg width="13" height="13" viewBox="0 0 100 100"><path d="M28 14 a14 14 0 0 1 14 14 v22 a8 8 0 0 0 16 0 v-22 a14 14 0 0 1 28 0 v44 a14 14 0 0 1 -14 14 h-14 a14 14 0 0 1 -14 -14 v-22 a8 8 0 0 0 -16 0 v22 a14 14 0 0 1 -28 0 v-44 a14 14 0 0 1 14 -14 z" fill="#ff385c"/></svg>
+    Now available on iOS
+  </div>
+  <h1>The memories you'd<br/>want them to <em>have.</em></h1>
+  <p>CapsuleUs lets you capture photos, letters, and voice notes — and deliver them to the people you love, exactly when they need them most.</p>
+  <div class="hero-ctas">
+    <a href="#" class="btn-primary">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      Download on App Store
+    </a>
+    <a href="#how-it-works" class="btn-secondary">See how it works →</a>
+  </div>
+</div>
+
+<!-- Phone mockups -->
+<div class="hero-visual">
+  <div class="phone-wrap" style="position:relative;">
+
+    <!-- Phone 1: Capsule detail -->
+    <div class="phone">
+      <div class="phone-screen">
+        <div class="ps-header">
+          <div class="ps-header-top">
+            <div class="ps-hbtn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            </div>
+            <div class="ps-hbtn">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+            </div>
+          </div>
+          <div class="ps-icon-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </div>
+          <div class="ps-title">For my daughter Emma</div>
+          <div class="ps-desc">Letters, photos, and moments for her.</div>
+        </div>
+        <div class="ps-body">
+          <div class="ps-stats">
+            <div class="ps-stat"><div class="ps-stat-val">12</div><div class="ps-stat-lbl">Memories</div></div>
+            <div class="ps-stat"><div class="ps-stat-val">1</div><div class="ps-stat-lbl">Recipients</div></div>
+            <div class="ps-stat"><div class="ps-stat-val" style="font-size:10px;">Posthumous</div><div class="ps-stat-lbl">Delivers</div></div>
+          </div>
+          <div>
+            <div class="ps-section-hdr"><span class="ps-section-lbl">Recipients</span><span class="ps-section-action">Manage</span></div>
+            <div class="ps-chips" style="margin-top:6px;">
+              <div class="ps-chip"><div class="ps-avatar" style="background:#C4956A;"><span style="font-size:9px;font-weight:700;color:#fff;">E</span></div><span class="ps-chip-name">Emma</span></div>
+            </div>
+          </div>
+          <div class="ps-delivery">
+            <div class="ps-delivery-icon">🔒</div>
+            <div><div class="ps-delivery-title">Delivery</div><div class="ps-delivery-sub">After I'm gone</div></div>
+            <div class="ps-delivery-change">Change</div>
+          </div>
+          <div>
+            <div class="ps-section-hdr"><span class="ps-section-lbl">Memories</span><span class="ps-section-action">+ Add</span></div>
+            <div style="display:flex;flex-direction:column;gap:5px;margin-top:6px;">
+              <div class="ps-memory"><div class="ps-memory-icon">📷</div><div><div class="ps-memory-title">First steps</div><div class="ps-memory-sub">Photo · 4.2 MB</div></div><div class="ps-memory-arr">›</div></div>
+              <div class="ps-memory"><div class="ps-memory-icon">✉️</div><div><div class="ps-memory-title">On your wedding day</div><div class="ps-memory-sub">Letter · 312 words</div></div><div class="ps-memory-arr">›</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="ps-bottom"><div class="ps-add-btn">Add memory</div><div class="ps-share-btn">↑</div></div>
+      </div>
+    </div>
+
+    <!-- Phone 2: Vault -->
+    <div class="phone secondary">
+      <div class="phone-screen" style="position:relative;">
+        <div class="pv-header">
+          <div class="pv-title">My Vault</div>
+          <div class="pv-actions">
+            <div class="pv-icon-btn">✦</div>
+            <div class="pv-icon-btn">👤</div>
+          </div>
+        </div>
+        <div class="pv-capsule">
+          <div class="pv-cap-header" style="background:#C4956A;">
+            <div class="pv-cap-title">For my daughter Emma</div>
+            <div class="pv-cap-sub">Letters, photos, and moments for her.</div>
+          </div>
+          <div class="pv-cap-footer" style="background:#b8874e;">
+            <span class="pv-cap-stat">12 memories</span>
+            <span class="pv-cap-stat">·</span>
+            <span class="pv-cap-stat">After I'm gone</span>
+          </div>
+        </div>
+        <div class="pv-capsule">
+          <div class="pv-cap-header" style="background:#4A90B8;">
+            <div class="pv-cap-title">Our trip to Rome</div>
+            <div class="pv-cap-sub">Every beautiful moment from that summer.</div>
+          </div>
+          <div class="pv-cap-footer" style="background:#3a7fa8;">
+            <span class="pv-cap-stat">34 memories</span>
+            <span class="pv-cap-stat">·</span>
+            <span class="pv-cap-stat">Sharing now</span>
+          </div>
+        </div>
+        <div class="pv-capsule">
+          <div class="pv-cap-header" style="background:#7A9E7E;">
+            <div class="pv-cap-title">My life story</div>
+            <div class="pv-cap-sub">Stories from my childhood and who I became.</div>
+          </div>
+          <div class="pv-cap-footer" style="background:#6a8e6e;">
+            <span class="pv-cap-stat">7 memories</span>
+            <span class="pv-cap-stat">·</span>
+            <span class="pv-cap-stat">Decide later</span>
+          </div>
+        </div>
+        <div class="pv-fab">+</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     HOW IT WORKS
+════════════════════════════════════════ -->
+<section id="how-it-works">
+  <div class="container">
+    <div class="section-label">How it works</div>
+    <h2 class="section-title">Three steps.<br/>A lifetime of meaning.</h2>
+    <p class="section-sub">CapsuleUs is designed to be as simple as writing a letter — with the care and protection that letter deserves.</p>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(255,56,92,0.08);">📸</div>
+        <h3>Capture your memories</h3>
+        <p>Add photos, voice notes, letters, videos, and documents to a capsule. Each one is encrypted and stored securely until you're ready to share.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(34,34,34,0.06);">⏱️</div>
+        <h3>Choose when to deliver</h3>
+        <p>Send a capsule now, schedule it for a birthday or anniversary, or hold it until you've passed. You're in control — always.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(70,4,121,0.08);">🛡️</div>
+        <h3>Protect with guardians</h3>
+        <p>Name trusted people who can confirm your passing when the time comes. Two guardians confirm independently — a safeguard against mistakes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     DELIVERY MODES
+════════════════════════════════════════ -->
+<section style="padding-top: 0;">
+  <div class="container">
+    <div class="section-label">Delivery modes</div>
+    <h2 class="section-title">Deliver on your terms.</h2>
+    <p class="section-sub">Every capsule has one delivery mode. Choose the one that fits the moment.</p>
+
+    <div class="modes-grid">
+      <div class="mode-card">
+        <div class="mode-icon" style="background:rgba(16,185,129,0.1);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+        </div>
+        <div>
+          <h3>Share now</h3>
+          <p>Recipients can open the capsule immediately. Perfect for celebrating a moment in real time.</p>
+        </div>
+      </div>
+      <div class="mode-card">
+        <div class="mode-icon" style="background:rgba(255,56,92,0.1);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff385c" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </div>
+        <div>
+          <h3>On a date</h3>
+          <p>Schedule delivery for a birthday, anniversary, graduation — any moment that matters.</p>
+        </div>
+      </div>
+      <div class="mode-card">
+        <div class="mode-icon" style="background:rgba(70,4,121,0.1);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#460479" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <div>
+          <h3>After I'm gone</h3>
+          <p>Unlocked by trusted guardians when you've passed. The ultimate gift to the people you love most.</p>
+        </div>
+      </div>
+      <div class="mode-card">
+        <div class="mode-icon" style="background:rgba(245,158,11,0.1);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        </div>
+        <div>
+          <h3>Decide later</h3>
+          <p>Save your memories now and choose how to deliver them when you're ready. No pressure.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     GUARDIAN SECTION
+════════════════════════════════════════ -->
+<div class="guardian-section" id="guardians">
+  <div class="guardian-inner">
+    <div>
+      <div class="guardian-badge">🛡️ Guardian system</div>
+      <h2 class="section-title">Trust, built into<br/>the process.</h2>
+      <p class="section-sub">Posthumous capsules don't unlock automatically. They require the independent confirmation of at least two trusted guardians — people who know you and know the time has come.</p>
+      <div class="guardian-steps">
+        <div class="guardian-step">
+          <div class="guardian-step-left"><div class="guardian-step-dot">1</div><div class="guardian-step-line"></div></div>
+          <div class="guardian-step-content">
+            <div class="guardian-step-title">You invite your guardians</div>
+            <div class="guardian-step-body">Choose up to 2 people you trust completely. They create an account now so they're ready when it matters.</div>
+          </div>
+        </div>
+        <div class="guardian-step">
+          <div class="guardian-step-left"><div class="guardian-step-dot">2</div><div class="guardian-step-line"></div></div>
+          <div class="guardian-step-content">
+            <div class="guardian-step-title">Annual check-in keeps you active</div>
+            <div class="guardian-step-body">CapsuleUs sends you a yearly check-in. As long as you respond, nothing happens. Silence triggers the guardian process.</div>
+          </div>
+        </div>
+        <div class="guardian-step">
+          <div class="guardian-step-left"><div class="guardian-step-dot">3</div><div class="guardian-step-line"></div></div>
+          <div class="guardian-step-content">
+            <div class="guardian-step-title">Both guardians confirm independently</div>
+            <div class="guardian-step-body">Each guardian confirms separately in the app. A 7-day hold follows — giving you a window to cancel if you're still here.</div>
+          </div>
+        </div>
+        <div class="guardian-step">
+          <div class="guardian-step-left"><div class="guardian-step-dot">4</div></div>
+          <div class="guardian-step-content">
+            <div class="guardian-step-title">Capsules reach your loved ones</div>
+            <div class="guardian-step-body">The people you chose receive exactly what you prepared for them. Nothing more, nothing less.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guardian-card-visual">
+      <div class="gc-label">Guardians protecting your capsules</div>
+      <div class="gc-person">
+        <div class="gc-avatar" style="background:#7A9E7E;">M</div>
+        <div>
+          <div class="gc-name">Michael Chen</div>
+          <div class="gc-status" style="color:#22c55e;">● Confirmed guardian</div>
+        </div>
+        <div class="gc-shield">🛡️</div>
+      </div>
+      <div class="gc-person">
+        <div class="gc-avatar" style="background:#C4956A;">S</div>
+        <div>
+          <div class="gc-name">Sarah Williams</div>
+          <div class="gc-status" style="color:#f59e0b;">● Invitation pending</div>
+        </div>
+        <div class="gc-shield" style="opacity:0.3;">🛡️</div>
+      </div>
+      <div style="height: 1px; background: rgba(255,255,255,0.06); margin: 16px 0;"></div>
+      <div style="font-size:12px; color:rgba(255,255,255,0.35); margin-bottom: 12px;">What your guardians protect</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; align-items:center; gap:10px; padding: 10px; background:rgba(255,255,255,0.04); border-radius:10px;">
+          <div style="width:28px;height:28px;border-radius:8px;background:#C4956A;display:flex;align-items:center;justify-content:center;font-size:12px;">✨</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.7);">For my daughter Emma</div>
+          <div style="margin-left:auto;font-size:10px;color:rgba(255,255,255,0.3);">🔒</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding: 10px; background:rgba(255,255,255,0.04); border-radius:10px;">
+          <div style="width:28px;height:28px;border-radius:8px;background:#4A5568;display:flex;align-items:center;justify-content:center;font-size:12px;">🌙</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.7);">My life story</div>
+          <div style="margin-left:auto;font-size:10px;color:rgba(255,255,255,0.3);">🔒</div>
+        </div>
+      </div>
+      <div class="gc-trigger">
+        <div class="gc-trigger-title">Annual check-in due</div>
+        <div class="gc-trigger-body">Tap to confirm you're well. Your capsules stay sealed until your guardians act.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     PRICING
+════════════════════════════════════════ -->
+<section id="pricing">
+  <div class="container">
+    <div class="section-label">Pricing</div>
+    <h2 class="section-title">Start free.<br/>Grow when you're ready.</h2>
+    <p class="section-sub">Every plan includes encrypted storage and all four delivery modes. Upgrade for more space and recipients.</p>
+
+    <div class="pricing-grid">
+      <!-- Free -->
+      <div class="pricing-card">
+        <div class="pricing-name">Free</div>
+        <div class="pricing-price">$0</div>
+        <div class="pricing-period">forever</div>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li>3 capsules</li>
+          <li>500 MB storage</li>
+          <li>5 recipients</li>
+          <li>All delivery modes</li>
+          <li>2 guardians</li>
+        </ul>
+        <a href="#" class="pricing-cta outline">Get started free</a>
+      </div>
+
+      <!-- Personal -->
+      <div class="pricing-card">
+        <div class="pricing-name">Personal</div>
+        <div class="pricing-price">$4.99</div>
+        <div class="pricing-period">per month</div>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li>10 capsules</li>
+          <li>10 GB storage</li>
+          <li>20 recipients</li>
+          <li>Scheduled delivery</li>
+          <li>2 guardians</li>
+        </ul>
+        <a href="#" class="pricing-cta dark">Choose Personal</a>
+      </div>
+
+      <!-- Family — featured -->
+      <div class="pricing-card featured">
+        <div class="pricing-badge">Most popular</div>
+        <div class="pricing-name">Family</div>
+        <div class="pricing-price" style="color:#ff6b85;">$12.99</div>
+        <div class="pricing-period">per month</div>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li>Unlimited capsules</li>
+          <li>50 GB storage</li>
+          <li>Unlimited recipients</li>
+          <li>Guardian management</li>
+          <li>Priority support</li>
+        </ul>
+        <a href="#" class="pricing-cta red">Choose Family</a>
+      </div>
+
+      <!-- Legacy -->
+      <div class="pricing-card" style="border: 1px solid rgba(70,4,121,0.2); background: rgba(70,4,121,0.03);">
+        <div class="pricing-name" style="color:#460479;">Legacy</div>
+        <div class="pricing-price">$29.99</div>
+        <div class="pricing-period">per month</div>
+        <div class="pricing-divider" style="background: rgba(70,4,121,0.1);"></div>
+        <ul class="pricing-features">
+          <li>Unlimited capsules</li>
+          <li>200 GB storage</li>
+          <li>Unlimited recipients</li>
+          <li>AI memory guide</li>
+          <li>Dedicated support</li>
+        </ul>
+        <a href="#" class="pricing-cta outline" style="border-color:rgba(70,4,121,0.3);color:#460479;">Choose Legacy</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     CTA BAND
+════════════════════════════════════════ -->
+<div class="cta-band">
+  <h2>Start your first capsule today.</h2>
+  <p>Free to start. Takes five minutes. Lasts forever.</p>
+  <a href="#" class="btn-white">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+    Download on App Store
+  </a>
+</div>
+
+<!-- ═══════════════════════════════════════
+     FOOTER
+════════════════════════════════════════ -->
+<footer>
+  <div class="footer-inner">
+    <a href="#" class="footer-logo">
+      <svg width="24" height="24" viewBox="0 0 100 100">
+        <path d="M28 14 a14 14 0 0 1 14 14 v22 a8 8 0 0 0 16 0 v-22 a14 14 0 0 1 28 0 v44 a14 14 0 0 1 -14 14 h-14 a14 14 0 0 1 -14 -14 v-22 a8 8 0 0 0 -16 0 v22 a14 14 0 0 1 -28 0 v-44 a14 14 0 0 1 14 -14 z" fill="#ff385c"/>
+      </svg>
+      <span class="footer-logo-text">Capsule<span>Us</span></span>
+    </a>
+    <div class="footer-links">
+      <a href="#how-it-works">How it works</a>
+      <a href="#guardians">Guardians</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Privacy Policy</a>
+      <a href="mailto:support@capsuleus.app">Support</a>
+    </div>
+    <div class="footer-copy">© 2025 CapsuleUs. Memories, delivered. · capsuleus.app</div>
+  </div>
+</footer>
+
+</body>
+</html>
