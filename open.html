@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>You have a capsule — CapsuleUs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --red: #ff385c;
+      --purple: #460479;
+      --near-black: #222;
+      --white: #fff;
+    }
+    html, body {
+      height: 100%; width: 100%;
+      font-family: 'Inter', -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+    }
+
+    /* ─── SEALED SCREEN ─────────────────────────────────────── */
+    #sealed {
+      position: fixed; inset: 0;
+      background: #0c0c0e;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 0;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      z-index: 100;
+    }
+    #sealed.opening {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+
+    .stars {
+      position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+    }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff;
+      animation: twinkle var(--d, 3s) var(--delay, 0s) infinite alternate ease-in-out;
+    }
+    @keyframes twinkle {
+      from { opacity: 0.1; transform: scale(0.8); }
+      to   { opacity: 0.6; transform: scale(1.2); }
+    }
+
+    .sealed-from {
+      font-size: 13px; font-weight: 500;
+      color: rgba(255,255,255,0.4);
+      letter-spacing: 2px; text-transform: uppercase;
+      margin-bottom: 36px;
+    }
+
+    .capsule-icon {
+      width: 120px; height: 120px;
+      border-radius: 36px;
+      background: linear-gradient(145deg, #1a1a2e, #16213e);
+      border: 1.5px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 36px;
+      position: relative;
+      box-shadow: 0 0 60px rgba(70,4,121,0.4), 0 0 120px rgba(70,4,121,0.15);
+      animation: pulse-glow 3s ease-in-out infinite;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .capsule-icon:hover {
+      transform: scale(1.04);
+      box-shadow: 0 0 80px rgba(70,4,121,0.6), 0 0 140px rgba(70,4,121,0.2);
+    }
+    .capsule-icon:active { transform: scale(0.97); }
+
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 60px rgba(70,4,121,0.4), 0 0 120px rgba(70,4,121,0.15); }
+      50% { box-shadow: 0 0 80px rgba(70,4,121,0.7), 0 0 160px rgba(70,4,121,0.25); }
+    }
+    .capsule-icon svg { width: 52px; height: 52px; }
+
+    .sealed-title {
+      font-size: 26px; font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.6px;
+      text-align: center;
+      margin-bottom: 12px;
+      max-width: 280px;
+      line-height: 1.3;
+    }
+    .sealed-sub {
+      font-size: 14px; color: rgba(255,255,255,0.4);
+      text-align: center; max-width: 240px; line-height: 1.6;
+      margin-bottom: 48px;
+    }
+
+    .open-btn {
+      display: flex; align-items: center; gap: 8px;
+      background: #fff;
+      color: var(--near-black);
+      font-size: 15px; font-weight: 700;
+      padding: 16px 32px;
+      border-radius: 50px;
+      border: none; cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 24px rgba(255,255,255,0.15);
+    }
+    .open-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 32px rgba(255,255,255,0.2); }
+    .open-btn:active { transform: scale(0.97); }
+    .open-btn svg { width: 18px; height: 18px; }
+
+    .sealed-footer {
+      position: absolute; bottom: 32px;
+      display: flex; align-items: center; gap: 8px;
+      opacity: 0.3;
+    }
+    .sealed-footer svg { width: 16px; height: 16px; }
+    .sealed-footer span { font-size: 12px; font-weight: 600; color: #fff; letter-spacing: 0.3px; }
+
+    /* ─── OPEN SCREEN ────────────────────────────────────────── */
+    #opened {
+      min-height: 100vh;
+      background: #fff;
+      opacity: 0;
+      transition: opacity 0.6s ease 0.4s;
+      pointer-events: none;
+    }
+    #opened.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .open-header {
+      padding: 24px 24px 0;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .open-header-logo {
+      display: flex; align-items: center; gap: 7px; text-decoration: none;
+    }
+    .open-header-logo span { font-size: 15px; font-weight: 700; color: var(--near-black); }
+    .open-header-logo span b { color: var(--red); font-weight: 700; }
+    .memory-counter {
+      font-size: 12px; font-weight: 600; color: #929292;
+    }
+
+    /* Hero */
+    .capsule-hero {
+      padding: 32px 24px 24px;
+      border-bottom: 1px solid #f2f2f2;
+    }
+    .from-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #f8f0ff;
+      border: 1px solid rgba(70,4,121,0.15);
+      border-radius: 50px;
+      padding: 5px 12px 5px 6px;
+      margin-bottom: 16px;
+    }
+    .from-avatar {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--purple);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: #fff;
+    }
+    .from-chip-text { font-size: 12px; font-weight: 600; color: var(--purple); }
+
+    .capsule-title {
+      font-size: 28px; font-weight: 800;
+      color: var(--near-black);
+      letter-spacing: -0.8px;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+    .capsule-desc {
+      font-size: 15px; color: #6a6a6a; line-height: 1.6;
+    }
+
+    /* Memory cards */
+    .memories-section { padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+
+    .memory-card {
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid #ebebeb;
+      background: #fff;
+      box-shadow: rgba(0,0,0,0.02) 0 0 0 1px, rgba(0,0,0,0.04) 0 2px 6px, rgba(0,0,0,0.08) 0 4px 12px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .memory-card.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Photo memory */
+    .memory-photo img {
+      width: 100%; aspect-ratio: 4/3;
+      object-fit: cover; display: block;
+    }
+    .memory-photo-body { padding: 16px; }
+    .memory-type-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; color: #929292;
+      margin-bottom: 6px;
+    }
+    .memory-title {
+      font-size: 17px; font-weight: 700; color: var(--near-black);
+      letter-spacing: -0.3px; margin-bottom: 4px;
+    }
+    .memory-caption { font-size: 14px; color: #6a6a6a; line-height: 1.6; }
+
+    /* Letter memory */
+    .memory-letter { padding: 28px 24px; background: #fffdf9; }
+    .letter-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: #fff3e0;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px;
+      font-size: 20px;
+    }
+    .letter-title { font-size: 17px; font-weight: 700; color: var(--near-black); margin-bottom: 16px; }
+    .letter-body {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 16px; line-height: 1.85;
+      color: #3f3f3f;
+    }
+    .letter-body em { font-style: italic; }
+
+    /* Voice memory */
+    .memory-voice { padding: 20px; }
+    .voice-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .voice-icon-wrap {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: var(--red);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .voice-icon-wrap svg { width: 20px; height: 20px; }
+    .voice-info { flex: 1; }
+    .voice-title { font-size: 15px; font-weight: 700; color: var(--near-black); }
+    .voice-duration { font-size: 12px; color: #929292; margin-top: 2px; }
+    .waveform {
+      display: flex; align-items: center; gap: 2px;
+      height: 40px; margin-bottom: 12px;
+    }
+    .waveform-bar {
+      flex: 1; border-radius: 3px;
+      background: #f2f2f2;
+      animation: wave var(--d,0.8s) var(--delay,0s) ease-in-out infinite alternate;
+    }
+    @keyframes wave {
+      from { background: #f2f2f2; height: var(--min,20%); }
+      to   { background: #ffb3c1; height: var(--max,80%); }
+    }
+    .voice-play-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 12px;
+      background: #fff0f3; border: 1.5px solid #ffd6e0;
+      border-radius: 12px; cursor: pointer;
+      font-size: 14px; font-weight: 600; color: var(--red);
+      transition: background 0.15s;
+    }
+    .voice-play-btn:hover { background: #ffe0e8; }
+    .voice-play-btn svg { width: 18px; height: 18px; }
+
+    /* ─── RESPONSE SECTION ───────────────────────────────────── */
+    .response-section {
+      margin: 8px 24px 48px;
+      padding: 24px;
+      background: #f8f0ff;
+      border-radius: 20px;
+      border: 1px solid rgba(70,4,121,0.12);
+      opacity: 0; transition: opacity 0.6s ease;
+    }
+    .response-section.revealed { opacity: 1; }
+    .response-icon { font-size: 28px; margin-bottom: 12px; }
+    .response-title { font-size: 18px; font-weight: 700; color: var(--purple); margin-bottom: 6px; }
+    .response-sub { font-size: 14px; color: rgba(70,4,121,0.6); line-height: 1.5; margin-bottom: 20px; }
+    .response-textarea {
+      width: 100%; min-height: 100px;
+      padding: 14px; border-radius: 12px;
+      border: 1.5px solid rgba(70,4,121,0.2);
+      background: #fff; font-family: 'Lora', Georgia, serif;
+      font-size: 15px; color: var(--near-black); line-height: 1.6;
+      resize: none; outline: none; margin-bottom: 12px;
+      transition: border-color 0.15s;
+    }
+    .response-textarea:focus { border-color: var(--purple); }
+    .response-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 14px;
+      background: var(--purple); color: #fff;
+      font-size: 15px; font-weight: 700;
+      border: none; border-radius: 12px; cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .response-btn:hover { opacity: 0.9; }
+    .response-btn.sent { background: #22c55e; }
+
+    /* ─── CLOSING MESSAGE ────────────────────────────────────── */
+    .closing {
+      text-align: center; padding: 16px 24px 64px;
+      opacity: 0; transition: opacity 0.6s ease 0.2s;
+    }
+    .closing.revealed { opacity: 1; }
+    .closing p { font-size: 13px; color: #c1c1c1; line-height: 1.7; }
+    .closing a { color: #428bff; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     SEALED SCREEN
+══════════════════════════════════════════════ -->
+<div id="sealed">
+  <div class="stars" id="stars"></div>
+
+  <div class="sealed-from">A message was left for you</div>
+
+  <div class="capsule-icon" onclick="openCapsule()" id="capsule-icon">
+    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M28 14 a14 14 0 0 1 14 14 v22 a8 8 0 0 0 16 0 v-22 a14 14 0 0 1 28 0 v44 a14 14 0 0 1 -14 14 h-14 a14 14 0 0 1 -14 -14 v-22 a8 8 0 0 0 -16 0 v22 a14 14 0 0 1 -28 0 v-44 a14 14 0 0 1 14 -14 z" fill="rgba(255,255,255,0.9)"/>
+    </svg>
+  </div>
+
+  <div class="sealed-title" id="sealed-title">From Gonzalo,<br>with love</div>
+  <div class="sealed-sub">He left something for you. Tap the capsule to open it.</div>
+
+  <button class="open-btn" onclick="openCapsule()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+    </svg>
+    Open capsule
+  </button>
+
+  <div class="sealed-footer">
+    <svg viewBox="0 0 100 100" fill="white" xmlns="http://www.w3.org/2000/svg">
+      <path d="M28 14 a14 14 0 0 1 14 14 v22 a8 8 0 0 0 16 0 v-22 a14 14 0 0 1 28 0 v44 a14 14 0 0 1 -14 14 h-14 a14 14 0 0 1 -14 -14 v-22 a8 8 0 0 0 -16 0 v22 a14 14 0 0 1 -28 0 v-44 a14 14 0 0 1 14 -14 z"/>
+    </svg>
+    <span>CapsuleUs</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     OPENED SCREEN
+══════════════════════════════════════════════ -->
+<div id="opened">
+  <div class="open-header">
+    <a href="/" class="open-header-logo">
+      <svg width="20" height="20" viewBox="0 0 100 100">
+        <path d="M28 14 a14 14 0 0 1 14 14 v22 a8 8 0 0 0 16 0 v-22 a14 14 0 0 1 28 0 v44 a14 14 0 0 1 -14 14 h-14 a14 14 0 0 1 -14 -14 v-22 a8 8 0 0 0 -16 0 v22 a14 14 0 0 1 -28 0 v-44 a14 14 0 0 1 14 -14 z" fill="#ff385c"/>
+      </svg>
+      <span>Capsule<b>Us</b></span>
+    </a>
+    <span class="memory-counter" id="memory-counter">3 memories</span>
+  </div>
+
+  <!-- Capsule info -->
+  <div class="capsule-hero">
+    <div class="from-chip">
+      <div class="from-avatar" id="from-avatar">G</div>
+      <span class="from-chip-text" id="from-name">From Gonzalo</span>
+    </div>
+    <div class="capsule-title" id="capsule-title">For my daughter Emma</div>
+    <div class="capsule-desc" id="capsule-desc">Letters, photos, and moments I want you to carry with you always.</div>
+  </div>
+
+  <!-- Memories -->
+  <div class="memories-section" id="memories-section">
+
+    <!-- Memory 1: Photo -->
+    <div class="memory-card memory-photo" id="memory-1">
+      <img src="https://images.unsplash.com/photo-1476703993599-0035a21b17a9?w=800&q=80" alt="Memory photo" loading="lazy" />
+      <div class="memory-photo-body">
+        <div class="memory-type-label">📷 Photo</div>
+        <div class="memory-title">Your first steps</div>
+        <div class="memory-caption">I remember this like it was yesterday. You took three steps, fell, laughed, and tried again. That's who you are.</div>
+      </div>
+    </div>
+
+    <!-- Memory 2: Letter -->
+    <div class="memory-card memory-letter" id="memory-2">
+      <div class="letter-icon">✉️</div>
+      <div class="memory-type-label">✉️ Letter</div>
+      <div class="letter-title">On your wedding day</div>
+      <div class="letter-body">
+        My dearest Emma,<br><br>
+        If you are reading this on your wedding day, know that I am the proudest parent alive — wherever I may be.<br><br>
+        I have watched you grow from that small, fearless girl who climbed every tree in the garden into the extraordinary person you've become. You always knew who you were, even when the world tried to tell you otherwise.<br><br>
+        The person you're choosing today is lucky — <em>deeply</em> lucky — and I hope they know it.<br><br>
+        Love you more than words,<br>
+        Dad
+      </div>
+    </div>
+
+    <!-- Memory 3: Voice note -->
+    <div class="memory-card memory-voice" id="memory-3">
+      <div class="voice-header">
+        <div class="voice-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <line x1="12" y1="19" x2="12" y2="23" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <line x1="8" y1="23" x2="16" y2="23" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="voice-info">
+          <div class="memory-type-label">🎙 Voice note</div>
+          <div class="voice-title">Lullaby I used to sing</div>
+          <div class="voice-duration">3:03 · Recorded 2019</div>
+        </div>
+      </div>
+      <div class="waveform" id="waveform"></div>
+      <button class="voice-play-btn" onclick="togglePlay(this)">
+        <svg id="play-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 9-14 9V3z"/></svg>
+        Play voice note
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Response section -->
+  <div class="response-section" id="response-section">
+    <div class="response-icon">💜</div>
+    <div class="response-title">Leave a message back</div>
+    <div class="response-sub">Your words will be preserved alongside this capsule, forever.</div>
+    <textarea class="response-textarea" id="response-text" placeholder="Write something…"></textarea>
+    <button class="response-btn" id="response-btn" onclick="sendResponse()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+      </svg>
+      Send response
+    </button>
+  </div>
+
+  <div class="closing" id="closing">
+    <p>This capsule was created with <a href="/">CapsuleUs</a>.<br>Preserve your memories for the people you love.</p>
+  </div>
+</div>
+
+<script>
+  // ── Generate stars ──────────────────────────────────────────────
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    const size = Math.random() * 2.5 + 0.5;
+    s.className = 'star';
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      top:${Math.random()*100}%;
+      left:${Math.random()*100}%;
+      --d:${(Math.random()*3+2).toFixed(1)}s;
+      --delay:${(Math.random()*3).toFixed(1)}s;
+    `;
+    starsEl.appendChild(s);
+  }
+
+  // ── Generate waveform bars ──────────────────────────────────────
+  const waveEl = document.getElementById('waveform');
+  for (let i = 0; i < 48; i++) {
+    const bar = document.createElement('div');
+    const min = Math.random() * 20 + 10;
+    const max = Math.random() * 50 + min + 20;
+    bar.className = 'waveform-bar';
+    bar.style.cssText = `
+      --min:${min}%;
+      --max:${max}%;
+      --d:${(Math.random()*0.6+0.5).toFixed(2)}s;
+      --delay:${(Math.random()*0.8).toFixed(2)}s;
+      height:${min}%;
+    `;
+    waveEl.appendChild(bar);
+  }
+
+  // ── Load capsule data (from URL token in production) ────────────
+  // In production: fetch(`/api/capsule?token=${new URLSearchParams(location.search).get('token')}`)
+  // For now: demo data is hardcoded above. Wire up Supabase here:
+  //
+  // const token = new URLSearchParams(location.search).get('token');
+  // const { data } = await supabase.from('capsule_recipients')
+  //   .select('*, capsule:capsules(*), memories(*)')
+  //   .eq('share_token', token).single();
+  // Then populate the DOM with data.capsule.title, data.memories, etc.
+
+  // ── Open capsule ────────────────────────────────────────────────
+  function openCapsule() {
+    const sealed = document.getElementById('sealed');
+    const opened = document.getElementById('opened');
+
+    // Animate sealed screen out
+    sealed.classList.add('opening');
+
+    // Fade opened screen in
+    setTimeout(() => {
+      opened.classList.add('visible');
+      sealed.style.display = 'none';
+      revealMemories();
+    }, 700);
+  }
+
+  // ── Reveal memories sequentially ───────────────────────────────
+  function revealMemories() {
+    const cards = document.querySelectorAll('.memory-card');
+    cards.forEach((card, i) => {
+      setTimeout(() => {
+        card.classList.add('revealed');
+      }, i * 350);
+    });
+
+    // Reveal response section after all cards
+    setTimeout(() => {
+      document.getElementById('response-section').classList.add('revealed');
+      document.getElementById('closing').classList.add('revealed');
+    }, cards.length * 350 + 300);
+  }
+
+  // ── Voice play toggle ───────────────────────────────────────────
+  let playing = false;
+  function togglePlay(btn) {
+    playing = !playing;
+    const icon = document.getElementById('play-icon');
+    if (playing) {
+      icon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+      btn.innerHTML = btn.innerHTML.replace('Play voice note', 'Playing…');
+      // In production: audio.play()
+    } else {
+      icon.innerHTML = '<path d="M5 3l14 9-14 9V3z"/>';
+      btn.innerHTML = btn.innerHTML.replace('Playing…', 'Play voice note');
+    }
+  }
+
+  // ── Send response ───────────────────────────────────────────────
+  function sendResponse() {
+    const text = document.getElementById('response-text').value.trim();
+    if (!text) return;
+
+    const btn = document.getElementById('response-btn');
+    btn.classList.add('sent');
+    btn.innerHTML = '✓ Response saved';
+    btn.disabled = true;
+    document.getElementById('response-text').disabled = true;
+
+    // In production: supabase.from('capsule_responses').insert({ ... })
+  }
+</script>
+</body>
+</html>
