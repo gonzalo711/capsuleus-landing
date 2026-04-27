@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Background -->
+  <rect width="1024" height="1024" rx="230" fill="#ff385c"/>
+
+  <!-- Capsule-U icon mark, centered and scaled up -->
+  <g transform="translate(512,512) scale(7.2) translate(-48,-50)">
+    <path
+      d="M28 14 a14 14 0 0 1 14 14 v22 a8 8 0 0 0 16 0 v-22 a14 14 0 0 1 28 0 v44 a14 14 0 0 1 -14 14 h-14 a14 14 0 0 1 -14 -14 v-22 a8 8 0 0 0 -16 0 v22 a14 14 0 0 1 -28 0 v-44 a14 14 0 0 1 14 -14 z"
+      fill="#ffffff"
+    />
+  </g>
+</svg>
